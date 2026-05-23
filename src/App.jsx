@@ -8,6 +8,8 @@ import CreatePost from "./pages/CreatePost";
 import MainLayout from "./layout/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Post from "./pages/Post";
+import Profile from "./pages/Profile";
+import EditPost from "./pages/EditPost";
 
 export default function App() {
   return (
@@ -26,7 +28,12 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/post/:id" element={<Post />} />
+
+          <Route path="/posts/:id" element={<Post />} />
+
+          <Route path="/profile" element={<Profile />} />
+
+          <Route path="/edit/:id" element={<EditPost />} />
         </Routes>
       </MainLayout>
     </BrowserRouter>

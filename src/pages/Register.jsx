@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import api from '../api/index'
+import { register } from "../api";
 
 export default function Register() {
   const [username, setUsername] = useState('')
@@ -10,14 +10,23 @@ export default function Register() {
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
+  
     try {
-      await api.post('/register', { username, email, password })
-      navigate('/login')
+      const res = await register({
+        username,
+        email,
+        password,
+      });
+  
+      console.log(res);
+  
+      navigate('/login');
     } catch (err) {
-      setError('Ошибка регистрации')
+      console.log(err);
+      setError('Ошибка регистрации');
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">

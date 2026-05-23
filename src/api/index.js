@@ -6,7 +6,11 @@ export async function register(data) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  return res.json();
+
+  const text = await res.text();
+  console.log("REGISTER RESPONSE:", text);
+
+  return JSON.parse(text);
 }
 
 export async function login(data) {
@@ -15,7 +19,11 @@ export async function login(data) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  return res.json();
+
+  const text = await res.text();
+  console.log("LOGIN RESPONSE:", text);
+
+  return JSON.parse(text);
 }
 
 export async function getPosts() {
@@ -37,5 +45,10 @@ export async function createPost(data, token) {
 
 export async function getPost(id) {
   const res = await fetch(`http://localhost:8080/posts/${id}`);
+
+  if (!res.ok) {
+    throw new Error("Post not found");
+  }
+
   return res.json();
 }

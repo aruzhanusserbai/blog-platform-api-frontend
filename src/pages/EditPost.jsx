@@ -1,91 +1,108 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import api from '../api/index'
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 
 export default function EditPost() {
-  const { id } = useParams()
-  const { user } = useAuth()
-  const navigate = useNavigate()
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [error, setError] = useState('')
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  if (!user) {
-    navigate('/login')
-    return null
-  }
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+
+  const [allTags, setAllTags] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
 
   useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        const res = await api.get(`/post/${id}`)
-        setTitle(res.data.title)
-        setContent(res.data.content)
-      } catch (err) {
-        console.error('Ошибка загрузки поста', err)
-      }
-    }
-    fetchPost()
-  }, [id])
+    async function load() {
+      const postRes = await fetch(`http://localhost:8080/posts/${id}`);
+      const post = await postRes.json();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    try {
-      await api.patch(`/posts/${id}`, { title, content })
-      navigate(`/post/${id}`)
-    } catch (err) {
-      setError('Ошибка обновления поста')
+      setTitle(post.title || "");
+      setContent(post.content || "");
+
+      setSelectedTags(post.tags?.map((t) => t.name) || []);
+
+      const tagRes = await fetch("http://localhost:8080/tags");
+      const tags = await tagRes.json();
+      setAllTags(tags);
+    }
+
+    load();
+  }, [id]);
+
+  function toggleTag(tagName) {
+    setSelectedTags((prev) =>
+      prev.includes(tagName)
+        ? prev.filter((t) => t !== tagName)
+        : [...prev, tagName]
+    );
+  }
+
+  async function handleUpdate() {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(`http://localhost:8080/posts/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        title,
+        content,
+        tags: selectedTags,
+      }),
+    });
+
+    if (res.ok) {
+      navigate(`/posts/${id}`);
+    } else {
+      alert("Update failed");
     }
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-10">
+    <div className="max-w-2xl mx-auto space-y-5">
+
+      <h1 className="text-3xl font-bold">Edit Post</h1>
+
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className="w-full p-3 rounded bg-white/5 border"
+      />
+
+      <textarea
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        className="w-full p-3 rounded bg-white/5 border h-40"
+      />
+
+      <div className="space-y-2">
+        <h3 className="text-gray-300">Tags</h3>
+
+        <div className="flex flex-wrap gap-2">
+          {allTags.map((tag) => (
+            <button
+              key={tag.id}
+              onClick={() => toggleTag(tag.name)}
+              className={`px-3 py-1 rounded border ${
+                selectedTags.includes(tag.name)
+                  ? "bg-blue-500 text-white"
+                  : "bg-transparent text-gray-300"
+              }`}
+            >
+              #{tag.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button
-        onClick={() => navigate(`/post/${id}`)}
-        className="text-gray-400 hover:text-white text-sm mb-8 flex items-center gap-2 transition"
+        onClick={handleUpdate}
+        className="bg-yellow-500 px-4 py-2 rounded"
       >
-        ← Назад
+        Save
       </button>
-
-      <h2 className="text-3xl font-bold text-white mb-8">Редактировать пост</h2>
-
-      {error && (
-        <div className="bg-red-900/30 border border-red-800 text-red-400 text-sm px-4 py-3 rounded-xl mb-6">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="text-gray-400 text-sm mb-1 block">Заголовок</label>
-          <input
-            type="text"
-            placeholder="Введите заголовок..."
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition text-lg"
-          />
-        </div>
-
-        <div>
-          <label className="text-gray-400 text-sm mb-1 block">Содержание</label>
-          <textarea
-            placeholder="Напишите что-нибудь интересное..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={12}
-            className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition resize-none"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-full font-medium transition"
-        >
-          Сохранить
-        </button>
-      </form>
     </div>
-  )
+  );
 }

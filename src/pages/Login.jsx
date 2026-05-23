@@ -4,22 +4,25 @@ import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const { setToken } = useContext(AuthContext);
+  const { setToken, setUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   async function handleLogin() {
-  const res = await login({ username, password });
+    const res = await login({ username, password });
 
-  if (res.token) {
-    setToken(res.token);
-    setUser(res.user);   // 👈 ВАЖНО
-    localStorage.setItem("token", res.token);
-    navigate("/");
+    if (res.token) {
+      setToken(res.token);
+      setUser(res.user);
+
+      localStorage.setItem("token", res.token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+
+      navigate("/");
+    }
   }
-}
 
   return (
     <div className="max-w-md mx-auto mt-10 space-y-4">
