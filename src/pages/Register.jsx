@@ -6,25 +6,41 @@ export default function Register() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
+    setError("");
+    setLoading(true);
+
     try {
       const res = await register({
         username,
         email,
         password,
       });
-  
+
+      // если бэк вернул ошибку в body
+      if (!res || res.error) {
+        setError(res?.error || "Registration failed");
+        return;
+      }
+
       console.log(res);
-  
       navigate('/login');
+
     } catch (err) {
       console.log(err);
-      setError('Ошибка регистрации');
+
+      // более понятная ошибка для UI
+      setError("Server error. Try again later.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -41,6 +57,7 @@ export default function Register() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+
           <div>
             <label className="text-gray-400 text-sm mb-1 block">Username</label>
             <input
@@ -51,6 +68,7 @@ export default function Register() {
               className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
+
           <div>
             <label className="text-gray-400 text-sm mb-1 block">Email</label>
             <input
@@ -61,6 +79,7 @@ export default function Register() {
               className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
+
           <div>
             <label className="text-gray-400 text-sm mb-1 block">Пароль</label>
             <input
@@ -71,12 +90,15 @@ export default function Register() {
               className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
+
           <button
             type="submit"
-            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl font-medium transition mt-2"
+            disabled={loading}
+            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl font-medium transition mt-2 disabled:opacity-50"
           >
-            Зарегистрироваться
+            {loading ? "Creating account..." : "Зарегистрироваться"}
           </button>
+
         </form>
 
         <p className="text-gray-500 text-sm text-center mt-6">
@@ -88,6 +110,7 @@ export default function Register() {
             Войти
           </span>
         </p>
+
       </div>
     </div>
   )

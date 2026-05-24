@@ -52,3 +52,34 @@ export async function getPost(id) {
 
   return res.json();
 }
+
+export async function getNotifications(token) {
+  const res = await fetch("http://localhost:8081/notifications", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.json();
+}
+
+export async function deleteNotification(id, token) {
+  const res = await fetch(`http://localhost:8081/notifications/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.json();
+}
+
+export async function getUnreadNotifications(token) {
+  const res = await fetch("http://localhost:8081/notifications/unread", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.json();
+}

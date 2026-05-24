@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Post from "./pages/Post";
 import Profile from "./pages/Profile";
 import EditPost from "./pages/EditPost";
+import Notifications from "./pages/Notifications";
 
 export default function App() {
   return (
@@ -34,6 +35,8 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
 
           <Route path="/edit/:id" element={<EditPost />} />
+
+          <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </MainLayout>
     </BrowserRouter>

@@ -12,33 +12,45 @@ export default function EditPost() {
   const [selectedTags, setSelectedTags] = useState([]);
 
   useEffect(() => {
-    async function load() {
-      const postRes = await fetch(`http://localhost:8080/posts/${id}`);
-      const post = await postRes.json();
+    loadPost();
+    loadTags();
+  }, []);
 
-      setTitle(post.title || "");
-      setContent(post.content || "");
+  async function loadPost() {
+    const res = await fetch(`http://localhost:8080/posts/${id}`);
+    const data = await res.json();
 
-      setSelectedTags(post.tags?.map((t) => t.name) || []);
+    setTitle(data.title || "");
+    setContent(data.content || "");
 
-      const tagRes = await fetch("http://localhost:8080/tags");
-      const tags = await tagRes.json();
-      setAllTags(tags);
+    if (data.tags) {
+      setSelectedTags(data.tags.map((t) => t.id));
     }
+  }
 
-    load();
-  }, [id]);
+  async function loadTags() {
+    const res = await fetch("http://localhost:8080/tags");
+    const data = await res.json();
 
-  function toggleTag(tagName) {
-    setSelectedTags((prev) =>
-      prev.includes(tagName)
-        ? prev.filter((t) => t !== tagName)
-        : [...prev, tagName]
-    );
+    console.log("TAGS:", data);
+
+    setAllTags(data);
+  }
+
+  function toggleTag(tagId) {
+    if (selectedTags.includes(tagId)) {
+      setSelectedTags(selectedTags.filter((id) => id !== tagId));
+    } else {
+      setSelectedTags([...selectedTags, tagId]);
+    }
   }
 
   async function handleUpdate() {
     const token = localStorage.getItem("token");
+
+    const selectedTagNames = allTags
+      .filter((tag) => selectedTags.includes(tag.id))
+      .map((tag) => tag.name);
 
     const res = await fetch(`http://localhost:8080/posts/${id}`, {
       method: "PATCH",
@@ -49,7 +61,7 @@ export default function EditPost() {
       body: JSON.stringify({
         title,
         content,
-        tags: selectedTags,
+        tags: selectedTagNames,
       }),
     });
 
@@ -61,48 +73,82 @@ export default function EditPost() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="max-w-3xl mx-auto mt-10">
 
-      <h1 className="text-3xl font-bold">Edit Post</h1>
+      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
 
-      <input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        className="w-full p-3 rounded bg-white/5 border"
-      />
+        <h1 className="text-4xl font-bold mb-8">
+          Edit Post
+        </h1>
 
-      <textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        className="w-full p-3 rounded bg-white/5 border h-40"
-      />
+        <div className="space-y-6">
 
-      <div className="space-y-2">
-        <h3 className="text-gray-300">Tags</h3>
+          <div>
+            <p className="text-sm text-zinc-400 mb-2">
+              Title
+            </p>
 
-        <div className="flex flex-wrap gap-2">
-          {allTags.map((tag) => (
-            <button
-              key={tag.id}
-              onClick={() => toggleTag(tag.name)}
-              className={`px-3 py-1 rounded border ${
-                selectedTags.includes(tag.name)
-                  ? "bg-blue-500 text-white"
-                  : "bg-transparent text-gray-300"
-              }`}
-            >
-              #{tag.name}
-            </button>
-          ))}
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Post title..."
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-5 py-4 text-white outline-none focus:border-yellow-500 transition"
+            />
+          </div>
+
+          <div>
+            <p className="text-sm text-zinc-400 mb-2">
+              Content
+            </p>
+
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Write something..."
+              className="w-full h-64 bg-zinc-950 border border-zinc-800 rounded-2xl px-5 py-4 text-white outline-none focus:border-yellow-500 transition resize-none"
+            />
+          </div>
+
+          <div>
+            <p className="text-sm text-zinc-400 mb-3">
+              Tags
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+
+              {allTags.map((tag) => {
+                const active = selectedTags.includes(tag.id);
+
+                return (
+                  <button
+                    key={tag.id}
+                    onClick={() => toggleTag(tag.id)}
+                    type="button"
+                    className={`px-4 py-2 rounded-full border transition ${
+                      active
+                        ? "bg-yellow-500 text-black border-yellow-500"
+                        : "bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-zinc-500"
+                    }`}
+                  >
+                    #{tag.name}
+                  </button>
+                );
+              })}
+
+            </div>
+          </div>
+
+          <button
+            onClick={handleUpdate}
+            className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-4 rounded-2xl transition"
+          >
+            Save Changes
+          </button>
+
         </div>
+
       </div>
 
-      <button
-        onClick={handleUpdate}
-        className="bg-yellow-500 px-4 py-2 rounded"
-      >
-        Save
-      </button>
     </div>
   );
 }
